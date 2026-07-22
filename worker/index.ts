@@ -2,7 +2,7 @@ import { places } from './data/places.js'
 
 const allowedTypes = ['restaurant', 'cafe', 'shop']
 
-export default {
+export const worker = {
   async fetch(request: Request): Promise<Response> {
     const url = new URL(request.url)
 
@@ -126,3 +126,5 @@ export default {
     )
   },
 } satisfies ExportedHandler
+
+export default worker

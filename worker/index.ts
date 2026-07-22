@@ -12,9 +12,41 @@ export default {
     }
 
     if (url.pathname === '/api/v1/places') {
-      return Response.json({
-        data: places,
-      })
+    const country = url.searchParams.get('country')
+    const city = url.searchParams.get('city')
+    const type = url.searchParams.get('type')
+
+    const filteredPlaces = places.filter((place) => {
+        if (
+        country &&
+        place.countryCode.toLowerCase() !== country.toLowerCase()
+        ) {
+        return false
+        }
+
+        if (
+        city &&
+        place.city.toLowerCase() !== city.toLowerCase()
+        ) {
+        return false
+        }
+
+        if (
+        type &&
+        place.type.toLowerCase() !== type.toLowerCase()
+        ) {
+        return false
+        }
+
+        return true
+    })
+
+    return Response.json({
+        data: filteredPlaces,
+        meta: {
+        count: filteredPlaces.length,
+        },
+    })
     }
 
     const placePathPrefix = '/api/v1/places/'

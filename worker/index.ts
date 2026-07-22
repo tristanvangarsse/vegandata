@@ -1,5 +1,7 @@
 import { places } from './data/places.js'
 
+const allowedTypes = ['restaurant', 'cafe', 'shop']
+
 export default {
   async fetch(request: Request): Promise<Response> {
     const url = new URL(request.url)
@@ -12,41 +14,77 @@ export default {
     }
 
     if (url.pathname === '/api/v1/places') {
-    const country = url.searchParams.get('country')
-    const city = url.searchParams.get('city')
-    const type = url.searchParams.get('type')
+      const country = url.searchParams.get('country')
+      const city = url.searchParams.get('city')
+      const type = url.searchParams.get('type')
 
-    const filteredPlaces = places.filter((place) => {
+      if (type && !allowedTypes.includes(type.toLowerCase())) {
+        return Response.json(
+          {
+            error: {
+              code: 'INVALID_FILTER',
+              message: `Unsupported place type: ${type}`,
+              details: {
+                parameter: 'type',
+                allowedValues: allowedTypes,
+              },
+            },
+          },
+          {
+            status: 400,
+          },
+        )
+      }
+
+      if (country && country.length !== 2) {
+        return Response.json(
+          {
+            error: {
+              code: 'INVALID_FILTER',
+              message: 'Country must be a two-letter country code.',
+              details: {
+                parameter: 'country',
+                example: 'BE',
+              },
+            },
+          },
+          {
+            status: 400,
+          },
+        )
+      }
+
+      const filteredPlaces = places.filter((place) => {
         if (
-        country &&
-        place.countryCode.toLowerCase() !== country.toLowerCase()
+          country &&
+          place.countryCode.toLowerCase() !== country.toLowerCase()
         ) {
-        return false
+          return false
         }
 
         if (
-        city &&
-        place.city.toLowerCase() !== city.toLowerCase()
+          city &&
+          place.city.toLowerCase() !== city.toLowerCase()
         ) {
-        return false
+          return false
         }
 
         if (
-        type &&
-        place.type.toLowerCase() !== type.toLowerCase()
+          type &&
+          place.type.toLowerCase() !== type.toLowerCase()
         ) {
-        return false
+          return false
         }
 
         return true
-    })
+      })
 
-    return Response.json({
+      return Response.json({
         data: filteredPlaces,
         meta: {
-        count: filteredPlaces.length,
+          count: filteredPlaces.length,
         },
-    })
+      })
     }
 
     const placePathPrefix = '/api/v1/places/'

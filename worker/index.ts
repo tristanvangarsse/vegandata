@@ -17,8 +17,42 @@ export default {
       })
     }
 
-    return new Response('Not found', {
-      status: 404,
-    })
+    const placePathPrefix = '/api/v1/places/'
+
+    if (url.pathname.startsWith(placePathPrefix)) {
+      const placeId = url.pathname.slice(placePathPrefix.length)
+
+      const place = places.find((candidate) => candidate.id === placeId)
+
+      if (!place) {
+        return Response.json(
+          {
+            error: {
+              code: 'PLACE_NOT_FOUND',
+              message: 'The requested place does not exist.',
+            },
+          },
+          {
+            status: 404,
+          },
+        )
+      }
+
+      return Response.json({
+        data: place,
+      })
+    }
+
+    return Response.json(
+      {
+        error: {
+          code: 'ROUTE_NOT_FOUND',
+          message: 'The requested API route does not exist.',
+        },
+      },
+      {
+        status: 404,
+      },
+    )
   },
 } satisfies ExportedHandler

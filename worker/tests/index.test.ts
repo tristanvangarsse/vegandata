@@ -13,9 +13,17 @@ describe('VeganData API', () => {
 
     expect(response.status).toBe(200)
 
+    expect(response.headers.get('Cache-Control')).toBe('no-store')
+    expect(response.headers.get('X-API-Version')).toBe('1.0')
+    expect(response.headers.get('X-Data-Version')).toBe('demo-1')
+
     expect(await response.json()).toEqual({
       status: 'ok',
       service: 'VeganData API',
+      meta: {
+        apiVersion: '1.0',
+        dataVersion: 'demo-1',
+      },
     })
   })
 
@@ -30,6 +38,8 @@ describe('VeganData API', () => {
       data: unknown[]
       meta: {
         count: number
+        apiVersion: string
+        dataVersion: string
       }
     }>()
 

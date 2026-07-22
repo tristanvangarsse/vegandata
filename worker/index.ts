@@ -1,15 +1,38 @@
 import { places } from './data/places.js'
 
+const API_VERSION = '1.0'
+const DATA_VERSION = 'demo-1'
+
 const allowedTypes = ['restaurant', 'cafe', 'shop']
+
+function jsonResponse(
+  body: unknown,
+  init: ResponseInit = {},
+): Response {
+  const headers = new Headers(init.headers)
+
+  headers.set('Cache-Control', 'no-store')
+  headers.set('X-API-Version', API_VERSION)
+  headers.set('X-Data-Version', DATA_VERSION)
+
+  return Response.json(body, {
+    ...init,
+    headers,
+  })
+}
 
 export const worker = {
   async fetch(request: Request): Promise<Response> {
     const url = new URL(request.url)
 
     if (url.pathname === '/api/v1/health') {
-      return Response.json({
+      return jsonResponse({
         status: 'ok',
         service: 'VeganData API',
+        meta: {
+            apiVersion: API_VERSION,
+            dataVersion: DATA_VERSION,
+        },
       })
     }
 
@@ -19,7 +42,7 @@ export const worker = {
       const type = url.searchParams.get('type')
 
       if (type && !allowedTypes.includes(type.toLowerCase())) {
-        return Response.json(
+        return jsonResponse(
           {
             error: {
               code: 'INVALID_FILTER',
@@ -37,7 +60,7 @@ export const worker = {
       }
 
       if (country && country.length !== 2) {
-        return Response.json(
+        return jsonResponse(
           {
             error: {
               code: 'INVALID_FILTER',
@@ -79,10 +102,12 @@ export const worker = {
         return true
       })
 
-      return Response.json({
+      return jsonResponse({
         data: filteredPlaces,
         meta: {
           count: filteredPlaces.length,
+          apiVersion: API_VERSION,
+          dataVersion: DATA_VERSION,
         },
       })
     }
@@ -95,7 +120,7 @@ export const worker = {
       const place = places.find((candidate) => candidate.id === placeId)
 
       if (!place) {
-        return Response.json(
+        return jsonResponse(
           {
             error: {
               code: 'PLACE_NOT_FOUND',
@@ -108,12 +133,16 @@ export const worker = {
         )
       }
 
-      return Response.json({
+      return jsonResponse({
         data: place,
+        meta: {
+            apiVersion: API_VERSION,
+            dataVersion: DATA_VERSION,
+        },
       })
     }
 
-    return Response.json(
+    return jsonResponse(
       {
         error: {
           code: 'ROUTE_NOT_FOUND',

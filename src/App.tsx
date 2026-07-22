@@ -1,14 +1,6 @@
 import { useEffect, useState } from 'react'
+import type { Place } from './shared/place'
 import './App.css'
-
-type Place = {
-  id: string
-  name: string
-  type: 'restaurant' | 'cafe' | 'shop'
-  veganStatus: 'fully_vegan'
-  city: string
-  countryCode: string
-}
 
 type PlacesResponse = {
   data: Place[]

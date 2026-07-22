@@ -1,30 +1,4 @@
-type Place = {
-  id: string
-  name: string
-  type: 'restaurant' | 'cafe' | 'shop'
-  veganStatus: 'fully_vegan'
-  city: string
-  countryCode: string
-}
-
-const places: Place[] = [
-  {
-    id: 'place-001',
-    name: 'Demo Vegan Brussels',
-    type: 'restaurant',
-    veganStatus: 'fully_vegan',
-    city: 'Brussels',
-    countryCode: 'BE',
-  },
-  {
-    id: 'place-002',
-    name: 'Demo Vegan Antwerp',
-    type: 'cafe',
-    veganStatus: 'fully_vegan',
-    city: 'Antwerp',
-    countryCode: 'BE',
-  },
-]
+import { places } from './data/places.js'
 
 export default {
   async fetch(request: Request): Promise<Response> {

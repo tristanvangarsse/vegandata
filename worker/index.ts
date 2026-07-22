@@ -1,12 +1,50 @@
-export default {
-  fetch(request) {
-    const url = new URL(request.url);
+type Place = {
+  id: string
+  name: string
+  type: 'restaurant' | 'cafe' | 'shop'
+  veganStatus: 'fully_vegan'
+  city: string
+  countryCode: string
+}
 
-    if (url.pathname.startsWith("/api/")) {
-      return Response.json({
-        name: "Cloudflare",
-      });
-    }
-		return new Response(null, { status: 404 });
+const places: Place[] = [
+  {
+    id: 'place-001',
+    name: 'Demo Vegan Brussels',
+    type: 'restaurant',
+    veganStatus: 'fully_vegan',
+    city: 'Brussels',
+    countryCode: 'BE',
   },
-} satisfies ExportedHandler<Env>;
+  {
+    id: 'place-002',
+    name: 'Demo Vegan Antwerp',
+    type: 'cafe',
+    veganStatus: 'fully_vegan',
+    city: 'Antwerp',
+    countryCode: 'BE',
+  },
+]
+
+export default {
+  async fetch(request: Request): Promise<Response> {
+    const url = new URL(request.url)
+
+    if (url.pathname === '/api/v1/health') {
+      return Response.json({
+        status: 'ok',
+        service: 'VeganData API',
+      })
+    }
+
+    if (url.pathname === '/api/v1/places') {
+      return Response.json({
+        data: places,
+      })
+    }
+
+    return new Response('Not found', {
+      status: 404,
+    })
+  },
+} satisfies ExportedHandler
